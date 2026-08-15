@@ -77,6 +77,7 @@ export/
 
 # ---- HLS reports database (binary) ----
 **/reports/.db/
+*.html
 
 # ---- Vitis IDE boilerplate (auto-generated, not project-specific) ----
 vitis-comp.json
