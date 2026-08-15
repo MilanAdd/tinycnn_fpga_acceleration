@@ -1,0 +1,107 @@
+# ============================================================
+# .gitignore for Xilinx Vivado + Vitis HLS + Vitis IDE Project
+# ============================================================
+
+# ---- OS files ----
+.DS_Store
+._*
+Thumbs.db
+
+# ---- Vivado generated/cached directories ----
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+.Xil/
+
+# ---- Vivado artifacts ----
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.wcfg
+
+# ---- Bitstreams & hardware handoff (large binaries) ----
+*.bit
+*.bin
+*.xsa
+*.hdf
+*.ltx
+*.pdi
+
+# ---- Vitis HLS generated output ----
+# The hls/ directory contains ALL synthesis/sim/impl output
+**/hls/
+# HLS summary/log files
+*.hlscompile_summary
+*.hlsrun_cosim_summary
+*.hlsrun_csim_summary
+*.hlsrun_package_summary
+
+# ---- Vitis IDE / Eclipse metadata ----
+_ide/
+.metadata/
+.wsdata
+.vitisWorkspace.json
+.cache/
+compile_commands.json
+
+# ---- Build output ----
+build/
+export/
+
+# ---- Object files ----
+*.o
+*.d
+*.elf
+*.a
+*.out
+
+# ---- Lock and archive files ----
+*.lock
+*.zip
+*.tar.gz
+
+# ---- Platform / BSP auto-generated directories ----
+# These are recreated by Vitis from the .xsa
+**/hw/
+**/sdt/
+**/resources/
+**/zynq_fsbl/
+**/standalone_ps7*/
+**/ps7_cortex*/
+**/*.bsp/
+
+# ---- HLS reports database (binary) ----
+**/reports/.db/
+
+# ---- Vitis IDE boilerplate (auto-generated, not project-specific) ----
+vitis-comp.json
+**/vitis-comp.json
+.clangd
+**/.clangd
+CMakeLists.txt
+**/CMakeLists.txt
+lscript.ld
+**/lscript.ld
+**/app.yaml
+**/UserConfig.cmake
+**/*Example.cmake
+**/README.txt
+
+# ---- Vivado checkpoint files (large binaries) ----
+*.dcp
+
+# ---- Platform-only directories (no source code, just BSP stubs) ----
+cnn_accelerator_platform_v0/
+cnn_accelerator_platform_v1/
+mnist_cnn_platform/
+linux_platform/
+
+# ---- Model training outputs (regenerable) ----
+model_training/*.keras
+model_training/*.h5
+model_training/__pycache__/

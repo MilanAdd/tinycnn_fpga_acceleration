@@ -1,0 +1,896 @@
+
+
+================================================================
+== Synthesis Summary Report of 'mnist_cnn_accelerator'
+================================================================
++ General Information: 
+    * Date:           Mon Aug 18 19:57:54 2025
+    * Version:        2025.1 (Build 6135595 on May 21 2025)
+    * Project:        mnist_cnn_hls
+    * Solution:       hls (Vivado IP Flow Target)
+    * Product family: zynq
+    * Target device:  xc7z045-ffg900-2
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +----------------------------------------------------------------------+---------+-------+---------+-----------+----------+---------+------+----------+---------+-----------+-------------+--------------+-----+
+    |                                Modules                               |  Issue  |       |       Latency       | Iteration|         | Trip |          |         |           |             |              |     |
+    |                                & Loops                               |   Type  | Slack | (cycles)|    (ns)   |  Latency | Interval| Count| Pipelined|  BRAM   |    DSP    |      FF     |      LUT     | URAM|
+    +----------------------------------------------------------------------+---------+-------+---------+-----------+----------+---------+------+----------+---------+-----------+-------------+--------------+-----+
+    |+ mnist_cnn_accelerator                                               |   Timing|  -0.33|     9298|  9.298e+04|         -|     9299|     -|        no|  19 (1%)|  849 (94%)|  88815 (20%)|  136499 (62%)|    -|
+    | + mnist_cnn_accelerator_Pipeline_INIT_WEIGHTS_LOOP_VITIS_LOOP_223_1  |        -|   2.73|     1692|  1.692e+04|         -|     1691|     -|    rewind|  4 (~0%)|          -|     72 (~0%)|     172 (~0%)|    -|
+    |  o INIT_WEIGHTS_LOOP_VITIS_LOOP_223_1                                |        -|   7.30|     1690|  1.690e+04|         2|        1|  1690|       yes|        -|          -|            -|             -|    -|
+    | + mnist_cnn_accelerator_Pipeline_LOAD_INPUT_LOOP_VITIS_LOOP_237_2    |   Timing|  -0.33|     3150|  3.150e+04|         -|     3140|     -|    rewind|        -|          -|    590 (~0%)|     679 (~0%)|    -|
+    |  o LOAD_INPUT_LOOP_VITIS_LOOP_237_2                                  |       II|   7.30|     3148|  3.148e+04|        17|        4|   784|       yes|        -|          -|            -|             -|    -|
+    | + mnist_cnn_accelerator_Pipeline_CONV_LAYER_LOOP_VITIS_LOOP_253_3    |   Timing|  -0.33|     2769|  2.769e+04|         -|     2708|     -|    rewind|        -|    1 (~0%)|   2028 (~0%)|    1754 (~0%)|    -|
+    |  o CONV_LAYER_LOOP_VITIS_LOOP_253_3                                  |       II|   7.30|     2767|  2.767e+04|        68|        4|   676|       yes|        -|          -|            -|             -|    -|
+    | + mnist_cnn_accelerator_Pipeline_POOL_LAYER_LOOP_VITIS_LOOP_274_5    |   Timing|  -0.33|      689|  6.890e+03|         -|      680|     -|    rewind|        -|    3 (~0%)|    321 (~0%)|     546 (~0%)|    -|
+    |  o POOL_LAYER_LOOP_VITIS_LOOP_274_5                                  |       II|   7.30|      687|  6.870e+03|        16|        4|   169|       yes|        -|          -|            -|             -|    -|
+    | + mnist_cnn_accelerator_Pipeline_FC_LAYER_LOOP                       |        -|   0.82|      861|  8.610e+03|         -|       11|     -|    rewind|        -|  830 (92%)|  70357 (16%)|  118440 (54%)|    -|
+    |  o FC_LAYER_LOOP                                                     |        -|   7.30|      859|  8.590e+03|       851|        1|    10|       yes|        -|          -|            -|             -|    -|
+    | + mnist_cnn_accelerator_Pipeline_STORE_OUTPUT_LOOP                   |        -|   0.00|       18|    180.000|         -|       11|     -|    rewind|        -|          -|    118 (~0%)|     146 (~0%)|    -|
+    |  o STORE_OUTPUT_LOOP                                                 |        -|   7.30|       16|    160.000|         8|        1|    10|       yes|        -|          -|            -|             -|    -|
+    +----------------------------------------------------------------------+---------+-------+---------+-----------+----------+---------+------+----------+---------+-----------+-------------+--------------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++-------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| Interface   | Read/Write | Data Width | Address Width | Latency | Offset | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   | Resource Estimate |
+|             |            | (SW->HW)   |               |         |        |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |                   |
++-------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| m_axi_gmem0 | READ_ONLY  | 32 -> 32   | 64            | 0       | slave  | 0        | 0         | 16           | 16           | 16          | 16          | BRAM=2            |
+| m_axi_gmem1 | WRITE_ONLY | 32 -> 32   | 64            | 0       | slave  | 0        | 0         | 16           | 16           | 16          | 16          |                   |
+| m_axi_gmem2 | WRITE_ONLY | 32 -> 32   | 64            | 0       | slave  | 0        | 0         | 16           | 16           | 16          | 16          |                   |
++-------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+
+* S_AXILITE Interfaces
++-----------------+------------+---------------+--------+----------+
+| Interface       | Data Width | Address Width | Offset | Register |
++-----------------+------------+---------------+--------+----------+
+| s_axi_control   | 32         | 5             | 16     | 0        |
+| s_axi_control_r | 32         | 6             | 16     | 0        |
++-----------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++-----------------+--------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface       | Register           | Offset | Width | Access | Description                      | Bit Fields                                                           |
++-----------------+--------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_control   | CTRL               | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_control   | GIER               | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_control   | IP_IER             | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_control   | IP_ISR             | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_control   | start_signal       | 0x10   | 32    | W      | Data signal of start_signal      |                                                                      |
+| s_axi_control   | status_signal      | 0x18   | 32    | R      | Data signal of status_signal     |                                                                      |
+| s_axi_control   | status_signal_ctrl | 0x1c   | 32    | R      | Control signal of status_signal  | 0=status_signal_ap_vld                                               |
+| s_axi_control_r | input_data_1       | 0x10   | 32    | W      | Data signal of input_data        |                                                                      |
+| s_axi_control_r | input_data_2       | 0x14   | 32    | W      | Data signal of input_data        |                                                                      |
+| s_axi_control_r | output_data_1      | 0x1c   | 32    | W      | Data signal of output_data       |                                                                      |
+| s_axi_control_r | output_data_2      | 0x20   | 32    | W      | Data signal of output_data       |                                                                      |
+| s_axi_control_r | debug_markers_1    | 0x28   | 32    | W      | Data signal of debug_markers     |                                                                      |
+| s_axi_control_r | debug_markers_2    | 0x2c   | 32    | W      | Data signal of debug_markers     |                                                                      |
++-----------------+--------------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++---------------+-----------+----------+
+| Argument      | Direction | Datatype |
++---------------+-----------+----------+
+| input_data    | in        | pointer  |
+| output_data   | out       | pointer  |
+| start_signal  | in        |          |
+| status_signal | out       | pointer  |
+| debug_markers | out       | pointer  |
++---------------+-----------+----------+
+
+* SW-to-HW Mapping
++---------------+-----------------+-----------+----------+----------------------------------------------+
+| Argument      | HW Interface    | HW Type   | HW Usage | HW Info                                      |
++---------------+-----------------+-----------+----------+----------------------------------------------+
+| input_data    | m_axi_gmem0     | interface |          | channel=0                                    |
+| input_data    | s_axi_control_r | register  | offset   | name=input_data_1 offset=0x10 range=32       |
+| input_data    | s_axi_control_r | register  | offset   | name=input_data_2 offset=0x14 range=32       |
+| output_data   | m_axi_gmem1     | interface |          | channel=0                                    |
+| output_data   | s_axi_control_r | register  | offset   | name=output_data_1 offset=0x1c range=32      |
+| output_data   | s_axi_control_r | register  | offset   | name=output_data_2 offset=0x20 range=32      |
+| start_signal  | s_axi_control   | register  |          | name=start_signal offset=0x10 range=32       |
+| status_signal | s_axi_control   | register  |          | name=status_signal offset=0x18 range=32      |
+| status_signal | s_axi_control   | register  |          | name=status_signal_ctrl offset=0x1c range=32 |
+| debug_markers | m_axi_gmem2     | interface |          | channel=0                                    |
+| debug_markers | s_axi_control_r | register  | offset   | name=debug_markers_1 offset=0x28 range=32    |
+| debug_markers | s_axi_control_r | register  | offset   | name=debug_markers_2 offset=0x2c range=32    |
++---------------+-----------------+-----------+----------+----------------------------------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+ Note: All burst requests might be further partitioned into multiple requests during RTL generation based on max_read_burst_length or max_write_burst_length settings.
+
+* All M_AXI Variable Accesses
++--------------+---------------+----------------------------------+-----------+--------------+------------+-------------------------------------------------+
+| HW Interface | Variable      | Access Location                  | Direction | Burst Status | Resolution | Problem                                         |
++--------------+---------------+----------------------------------+-----------+--------------+------------+-------------------------------------------------+
+| m_axi_gmem0  | input_data    | mnist_cnn_accelerator.cpp:239:23 | read      | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem1  | output_data   | mnist_cnn_accelerator.cpp:323:17 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:217:22 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:229:26 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:231:26 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:244:38 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:248:22 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:269:22 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:292:22 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:295:22 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:296:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:297:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:316:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:317:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:318:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
+| m_axi_gmem2  | debug_markers | mnist_cnn_accelerator.cpp:327:23 | write     | Fail         | 214-227    | Volatile or Atomic access cannot be transformed |
++--------------+---------------+----------------------------------+-----------+--------------+------------+-------------------------------------------------+
+
+    * Resolution URL: docs.xilinx.com/access/sources/dita/topic?Doc_Version=2025.1%20English&url=ug1448-hls-guidance&resourceid=XXX-YYY.html (replace XXX-YYY with column value)
+
+================================================================
+== Bind Op Report
+================================================================
++----------------------------------------------------------------------+-----+--------+-------------------------+-----------+------------------------+---------+
+| Name                                                                 | DSP | Pragma | Variable                | Op        | Impl                   | Latency |
++----------------------------------------------------------------------+-----+--------+-------------------------+-----------+------------------------+---------+
+| + mnist_cnn_accelerator                                              | 849 |        |                         |           |                        |         |
+|   icmp_ln209_fu_2072_p2                                              |     |        | icmp_ln209              | seteq     | auto                   | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U937                                 |     |        | gmem2_addr_req          | adapter   | m_axi                  | 0       |
+|   fadd_32ns_32ns_32_5_full_dsp_1_U932                                |     |        | gmem2_addr_write_ln217  | adapter   | m_axi                  | 0       |
+|   grp_fu_2045_p2                                                     |     |        | add_ln229               | add       | fabric                 | 0       |
+|   grp_fu_2045_p2                                                     |     |        | add_ln231               | add       | fabric                 | 0       |
+|   add_ln248_fu_2128_p2                                               |     |        | add_ln248               | add       | fabric                 | 0       |
+|   add_ln269_fu_2153_p2                                               |     |        | add_ln269               | add       | fabric                 | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U937                                 |     |        | gmem2_addr_4_resp       | adapter   | m_axi                  | 0       |
+|   add_ln292_fu_2194_p2                                               |     |        | add_ln292               | add       | fabric                 | 0       |
+|   add_ln295_fu_2227_p2                                               |     |        | add_ln295               | add       | fabric                 | 0       |
+|   add_ln296_fu_2252_p2                                               |     |        | add_ln296               | add       | fabric                 | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U936                                 |     |        | add_ln297               | add       | fabric                 | 0       |
+|   fmul_32ns_32ns_32_4_max_dsp_1_U937                                 |     |        | pool_buffer_load_10     | ram       | auto                   | 1       |
+|   fadd_32ns_32ns_32_5_full_dsp_1_U934                                |     |        | pool_buffer_load_11     | ram       | auto                   | 1       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U938                                   |     |        | pool_buffer_load_18     | ram       | auto                   | 1       |
+|   fadd_32ns_32ns_32_5_full_dsp_1_U934                                |     |        | pool_buffer_load_30     | ram       | auto                   | 1       |
+|   add_ln316_fu_2314_p2                                               |     |        | add_ln316               | add       | fabric                 | 0       |
+|   add_ln317_fu_2339_p2                                               |     |        | add_ln317               | add       | fabric                 | 0       |
+|   add_ln318_fu_2364_p2                                               |     |        | add_ln318               | add       | fabric                 | 0       |
+|   add_ln327_fu_2389_p2                                               |     |        | add_ln327               | add       | fabric                 | 0       |
+|  + mnist_cnn_accelerator_Pipeline_INIT_WEIGHTS_LOOP_VITIS_LOOP_223_1 | 0   |        |                         |           |                        |         |
+|    icmp_ln222_fu_3139_p2                                             |     |        | icmp_ln222              | seteq     | auto                   | 0       |
+|    add_ln222_2_fu_3145_p2                                            |     |        | add_ln222_2             | add       | fabric                 | 0       |
+|    add_ln222_fu_3166_p2                                              |     |        | add_ln222               | add       | fabric                 | 0       |
+|    icmp_ln223_fu_3172_p2                                             |     |        | icmp_ln223              | seteq     | auto                   | 0       |
+|    select_ln222_fu_3178_p3                                           |     |        | select_ln222            | select    | auto_sel               | 0       |
+|    select_ln222_1_fu_3186_p3                                         |     |        | select_ln222_1          | select    | auto_sel               | 0       |
+|    select_ln222_2_fu_3194_p3                                         |     |        | select_ln222_2          | select    | auto_sel               | 0       |
+|    select_ln222_3_fu_3202_p3                                         |     |        | select_ln222_3          | select    | auto_sel               | 0       |
+|    add_ln225_fu_3215_p2                                              |     |        | add_ln225               | add       | fabric                 | 0       |
+|    add_ln223_fu_3561_p2                                              |     |        | add_ln223               | add       | fabric                 | 0       |
+|    add_ln222_1_fu_3567_p2                                            |     |        | add_ln222_1             | add       | fabric                 | 0       |
+|  + mnist_cnn_accelerator_Pipeline_LOAD_INPUT_LOOP_VITIS_LOOP_237_2   | 0   |        |                         |           |                        |         |
+|    icmp_ln236_fu_356_p2                                              |     |        | icmp_ln236              | seteq     | auto                   | 0       |
+|    add_ln236_1_fu_362_p2                                             |     |        | add_ln236_1             | add       | fabric                 | 0       |
+|    add_ln236_fu_374_p2                                               |     |        | add_ln236               | add       | fabric                 | 0       |
+|    icmp_ln237_fu_380_p2                                              |     |        | icmp_ln237              | seteq     | auto                   | 0       |
+|    select_ln236_fu_386_p3                                            |     |        | select_ln236            | select    | auto_sel               | 0       |
+|    select_ln236_1_fu_394_p3                                          |     |        | select_ln236_1          | select    | auto_sel               | 0       |
+|    mul_5ns_7ns_11_1_1_U174                                           |     |        | mul_ln236               | mul       | auto                   | 0       |
+|    urem_5ns_3ns_2_9_1_U172                                           |     |        | urem_ln236              | urem      | auto                   | 8       |
+|    cmp40_fu_527_p2                                                   |     |        | cmp40                   | seteq     | auto                   | 0       |
+|    mul_5ns_7ns_11_1_1_U175                                           |     |        | mul_ln237               | mul       | auto                   | 0       |
+|    urem_5ns_3ns_2_9_1_U173                                           |     |        | urem_ln237              | urem      | auto                   | 8       |
+|    add_ln239_1_fu_479_p2                                             |     |        | add_ln239_1             | add       | fabric                 | 0       |
+|    icmp_ln243_fu_549_p2                                              |     |        | icmp_ln243              | seteq     | auto                   | 0       |
+|    and_ln243_fu_555_p2                                               |     |        | and_ln243               | and       | auto                   | 0       |
+|    add_ln244_fu_624_p2                                               |     |        | add_ln244               | add       | fabric                 | 0       |
+|    add_ln244_1_fu_634_p2                                             |     |        | add_ln244_1             | add       | fabric                 | 0       |
+|    add_ln237_fu_408_p2                                               |     |        | add_ln237               | add       | fabric                 | 0       |
+|  + mnist_cnn_accelerator_Pipeline_CONV_LAYER_LOOP_VITIS_LOOP_253_3   | 1   |        |                         |           |                        |         |
+|    icmp_ln252_fu_1082_p2                                             |     |        | icmp_ln252              | seteq     | auto                   | 0       |
+|    add_ln252_fu_1088_p2                                              |     |        | add_ln252               | add       | fabric                 | 0       |
+|    icmp_ln253_fu_1100_p2                                             |     |        | icmp_ln253              | seteq     | auto                   | 0       |
+|    select_ln252_fu_1150_p3                                           |     |        | select_ln252            | select    | auto_sel               | 0       |
+|    indvars_iv_next118_mid1_fu_1106_p2                                |     |        | indvars_iv_next118_mid1 | add       | fabric                 | 0       |
+|    indvars_iv_next118314_fu_1112_p2                                  |     |        | indvars_iv_next118314   | add       | fabric                 | 0       |
+|    select_ln252_1_fu_1118_p3                                         |     |        | select_ln252_1          | select    | auto_sel               | 0       |
+|    select_ln252_2_fu_1126_p3                                         |     |        | select_ln252_2          | select    | auto_sel               | 0       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U225                                 | 1   |        | mul_ln265               | mul       | dsp_slice              | 3       |
+|    mul_5ns_7ns_11_1_1_U210                                           |     |        | mul_ln252               | mul       | auto                   | 0       |
+|    add_ln252_1_fu_1337_p2                                            |     |        | add_ln252_1             | add       | fabric                 | 0       |
+|    urem_5ns_3ns_2_9_1_U208                                           |     |        | urem_ln252              | urem      | auto                   | 8       |
+|    mul_5ns_7ns_11_1_1_U211                                           |     |        | mul131                  | mul       | auto                   | 0       |
+|    mul_ln260_1_fu_1361_p2                                            |     |        | mul_ln260_1             | add       | fabric                 | 0       |
+|    empty_fu_1246_p2                                                  |     |        | empty                   | add       | fabric                 | 0       |
+|    mul_5ns_7ns_11_1_1_U213                                           |     |        | mul_ln253               | mul       | auto                   | 0       |
+|    add_ln253_fu_1385_p2                                              |     |        | add_ln253               | add       | fabric                 | 0       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U225                                 | 1   |        | add_ln265               | add       | dsp_slice              | 3       |
+|    mul_5ns_7ns_11_1_1_U212                                           |     |        | mul_ln253_1             | mul       | auto                   | 0       |
+|    add_ln260_2_fu_1394_p2                                            |     |        | add_ln260_2             | add       | fabric                 | 0       |
+|    add_ln260_3_fu_1413_p2                                            |     |        | add_ln260_3             | add       | fabric                 | 0       |
+|    add_ln260_4_fu_1432_p2                                            |     |        | add_ln260_4             | add       | fabric                 | 0       |
+|    urem_5ns_3ns_2_9_1_U209                                           |     |        | urem_ln253              | urem      | auto                   | 8       |
+|    sparsemux_7_2_32_1_1_U199                                         |     |        | tmp                     | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U200                                         |     |        | tmp_1                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U201                                         |     |        | tmp_2                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U216                                         |     |        | tmp_3                   | sparsemux | onehotencoding_realdef | 0       |
+|    add_ln260_fu_1176_p2                                              |     |        | add_ln260               | add       | fabric                 | 0       |
+|    mul_5ns_7ns_11_1_1_U214                                           |     |        | mul_ln260               | mul       | auto                   | 0       |
+|    add_ln260_5_fu_1454_p2                                            |     |        | add_ln260_5             | add       | fabric                 | 0       |
+|    add_ln260_6_fu_1473_p2                                            |     |        | add_ln260_6             | add       | fabric                 | 0       |
+|    add_ln260_7_fu_1492_p2                                            |     |        | add_ln260_7             | add       | fabric                 | 0       |
+|    sparsemux_7_2_32_1_1_U202                                         |     |        | tmp_4                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U203                                         |     |        | tmp_5                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U204                                         |     |        | tmp_6                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U217                                         |     |        | tmp_7                   | sparsemux | onehotencoding_realdef | 0       |
+|    add_ln260_1_fu_1294_p2                                            |     |        | add_ln260_1             | add       | fabric                 | 0       |
+|    mul_5ns_7ns_11_1_1_U215                                           |     |        | mul_ln260_2             | mul       | auto                   | 0       |
+|    add_ln260_8_fu_1514_p2                                            |     |        | add_ln260_8             | add       | fabric                 | 0       |
+|    add_ln260_9_fu_1533_p2                                            |     |        | add_ln260_9             | add       | fabric                 | 0       |
+|    add_ln260_10_fu_1552_p2                                           |     |        | add_ln260_10            | add       | fabric                 | 0       |
+|    sparsemux_7_2_32_1_1_U205                                         |     |        | tmp_8                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U206                                         |     |        | tmp_9                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U207                                         |     |        | tmp_s                   | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U218                                         |     |        | tmp_10                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U199                                         |     |        | tmp_11                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U200                                         |     |        | tmp_12                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U201                                         |     |        | tmp_13                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U219                                         |     |        | tmp_14                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U202                                         |     |        | tmp_15                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U203                                         |     |        | tmp_16                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U204                                         |     |        | tmp_17                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U220                                         |     |        | tmp_18                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U205                                         |     |        | tmp_19                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U206                                         |     |        | tmp_20                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U207                                         |     |        | tmp_21                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U221                                         |     |        | tmp_22                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U199                                         |     |        | tmp_23                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U200                                         |     |        | tmp_24                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U201                                         |     |        | tmp_25                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U222                                         |     |        | tmp_26                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U202                                         |     |        | tmp_27                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U203                                         |     |        | tmp_28                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U204                                         |     |        | tmp_29                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U223                                         |     |        | tmp_30                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U205                                         |     |        | tmp_31                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U206                                         |     |        | tmp_32                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U207                                         |     |        | tmp_33                  | sparsemux | onehotencoding_realdef | 0       |
+|    sparsemux_7_2_32_1_1_U224                                         |     |        | tmp_34                  | sparsemux | onehotencoding_realdef | 0       |
+|    icmp_ln265_fu_1765_p2                                             |     |        | icmp_ln265              | setne     | auto                   | 0       |
+|    icmp_ln265_1_fu_1771_p2                                           |     |        | icmp_ln265_1            | seteq     | auto                   | 0       |
+|    or_ln265_fu_1777_p2                                               |     |        | or_ln265                | or        | auto                   | 0       |
+|    and_ln265_fu_1783_p2                                              |     |        | and_ln265               | and       | auto                   | 0       |
+|    select_ln265_fu_1789_p3                                           |     |        | select_ln265            | select    | auto_sel               | 0       |
+|  + mnist_cnn_accelerator_Pipeline_POOL_LAYER_LOOP_VITIS_LOOP_274_5   | 3   |        |                         |           |                        |         |
+|    icmp_ln273_fu_184_p2                                              |     |        | icmp_ln273              | seteq     | auto                   | 0       |
+|    add_ln273_1_fu_190_p2                                             |     |        | add_ln273_1             | add       | fabric                 | 0       |
+|    add_ln273_fu_202_p2                                               |     |        | add_ln273               | add       | fabric                 | 0       |
+|    icmp_ln274_fu_208_p2                                              |     |        | icmp_ln274              | seteq     | auto                   | 0       |
+|    select_ln273_fu_214_p3                                            |     |        | select_ln273            | select    | auto_sel               | 0       |
+|    select_ln273_1_fu_222_p3                                          |     |        | select_ln273_1          | select    | auto_sel               | 0       |
+|    mac_muladd_4ns_4ns_4ns_8_4_1_U246                                 | 1   |        | mul_ln288               | mul       | dsp_slice              | 3       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U244                                 | 1   |        | mul_ln277               | mul       | dsp_slice              | 3       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U245                                 | 1   |        | mul_ln279               | mul       | dsp_slice              | 3       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U244                                 | 1   |        | add_ln277               | add       | dsp_slice              | 3       |
+|    mac_muladd_5ns_4ns_4ns_9_4_1_U245                                 | 1   |        | add_ln279               | add       | dsp_slice              | 3       |
+|    mac_muladd_4ns_4ns_4ns_8_4_1_U246                                 | 1   |        | add_ln288               | add       | dsp_slice              | 3       |
+|    icmp_ln284_fu_328_p2                                              |     |        | icmp_ln284              | setne     | auto                   | 0       |
+|    icmp_ln284_1_fu_334_p2                                            |     |        | icmp_ln284_1            | seteq     | auto                   | 0       |
+|    or_ln284_fu_340_p2                                                |     |        | or_ln284                | or        | auto                   | 0       |
+|    icmp_ln284_2_fu_346_p2                                            |     |        | icmp_ln284_2            | setne     | auto                   | 0       |
+|    icmp_ln284_3_fu_352_p2                                            |     |        | icmp_ln284_3            | seteq     | auto                   | 0       |
+|    or_ln284_1_fu_358_p2                                              |     |        | or_ln284_1              | or        | auto                   | 0       |
+|    and_ln284_fu_364_p2                                               |     |        | and_ln284               | and       | auto                   | 0       |
+|    and_ln284_1_fu_370_p2                                             |     |        | and_ln284_1             | and       | auto                   | 0       |
+|    max_val_2_fu_376_p3                                               |     |        | max_val_2               | select    | auto_sel               | 0       |
+|    icmp_ln285_fu_419_p2                                              |     |        | icmp_ln285              | setne     | auto                   | 0       |
+|    icmp_ln285_1_fu_425_p2                                            |     |        | icmp_ln285_1            | seteq     | auto                   | 0       |
+|    or_ln285_fu_431_p2                                                |     |        | or_ln285                | or        | auto                   | 0       |
+|    icmp_ln285_2_fu_437_p2                                            |     |        | icmp_ln285_2            | setne     | auto                   | 0       |
+|    icmp_ln285_3_fu_443_p2                                            |     |        | icmp_ln285_3            | seteq     | auto                   | 0       |
+|    or_ln285_1_fu_449_p2                                              |     |        | or_ln285_1              | or        | auto                   | 0       |
+|    and_ln285_fu_455_p2                                               |     |        | and_ln285               | and       | auto                   | 0       |
+|    and_ln285_1_fu_461_p2                                             |     |        | and_ln285_1             | and       | auto                   | 0       |
+|    max_val_4_fu_467_p3                                               |     |        | max_val_4               | select    | auto_sel               | 0       |
+|    icmp_ln286_fu_509_p2                                              |     |        | icmp_ln286              | setne     | auto                   | 0       |
+|    icmp_ln286_1_fu_515_p2                                            |     |        | icmp_ln286_1            | seteq     | auto                   | 0       |
+|    or_ln286_fu_521_p2                                                |     |        | or_ln286                | or        | auto                   | 0       |
+|    icmp_ln286_2_fu_527_p2                                            |     |        | icmp_ln286_2            | setne     | auto                   | 0       |
+|    icmp_ln286_3_fu_533_p2                                            |     |        | icmp_ln286_3            | seteq     | auto                   | 0       |
+|    or_ln286_1_fu_539_p2                                              |     |        | or_ln286_1              | or        | auto                   | 0       |
+|    and_ln286_fu_545_p2                                               |     |        | and_ln286               | and       | auto                   | 0       |
+|    and_ln286_1_fu_551_p2                                             |     |        | and_ln286_1             | and       | auto                   | 0       |
+|    max_val_6_fu_557_p3                                               |     |        | max_val_6               | select    | auto_sel               | 0       |
+|    add_ln274_fu_242_p2                                               |     |        | add_ln274               | add       | fabric                 | 0       |
+|  + mnist_cnn_accelerator_Pipeline_FC_LAYER_LOOP                      | 830 |        |                         |           |                        |         |
+|    icmp_ln300_fu_5464_p2                                             |     |        | icmp_ln300              | seteq     | auto                   | 0       |
+|    add_ln300_fu_5470_p2                                              |     |        | add_ln300               | add       | fabric                 | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U424                                | 3   |        | mul197_14               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U255                               | 2   |        | fc_sum_3                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U425                                | 3   |        | mul197_15               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U256                               | 2   |        | fc_sum_4                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U426                                | 3   |        | mul197_16               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U257                               | 2   |        | fc_sum_5                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U427                                | 3   |        | mul197_17               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U258                               | 2   |        | fc_sum_6                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U428                                | 3   |        | mul197_18               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U259                               | 2   |        | fc_sum_7                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U429                                | 3   |        | mul197_19               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U260                               | 2   |        | fc_sum_8                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U430                                | 3   |        | mul197_20               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U261                               | 2   |        | fc_sum_9                | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U431                                | 3   |        | mul197_21               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U262                               | 2   |        | fc_sum_10               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U432                                | 3   |        | mul197_22               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U263                               | 2   |        | fc_sum_11               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U433                                | 3   |        | mul197_23               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U264                               | 2   |        | fc_sum_12               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U434                                | 3   |        | mul197_1                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U265                               | 2   |        | fc_sum_13               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U435                                | 3   |        | mul197_1_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U266                               | 2   |        | fc_sum_14               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U436                                | 3   |        | mul197_1_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U267                               | 2   |        | fc_sum_15               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U437                                | 3   |        | mul197_1_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U268                               | 2   |        | fc_sum_16               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U438                                | 3   |        | mul197_1_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U269                               | 2   |        | fc_sum_17               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U439                                | 3   |        | mul197_1_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U270                               | 2   |        | fc_sum_18               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U440                                | 3   |        | mul197_1_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U271                               | 2   |        | fc_sum_19               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U441                                | 3   |        | mul197_1_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U272                               | 2   |        | fc_sum_20               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U442                                | 3   |        | mul197_1_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U273                               | 2   |        | fc_sum_21               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U443                                | 3   |        | mul197_1_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U274                               | 2   |        | fc_sum_22               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U444                                | 3   |        | mul197_1_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U275                               | 2   |        | fc_sum_23               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U445                                | 3   |        | mul197_1_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U276                               | 2   |        | fc_sum_24               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U446                                | 3   |        | mul197_1_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U277                               | 2   |        | fc_sum_25               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U447                                | 3   |        | mul197_2                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U278                               | 2   |        | fc_sum_26               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U448                                | 3   |        | mul197_2_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U279                               | 2   |        | fc_sum_27               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U449                                | 3   |        | mul197_2_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U280                               | 2   |        | fc_sum_28               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U450                                | 3   |        | mul197_2_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U281                               | 2   |        | fc_sum_29               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U451                                | 3   |        | mul197_2_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U282                               | 2   |        | fc_sum_30               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U452                                | 3   |        | mul197_2_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U283                               | 2   |        | fc_sum_31               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U453                                | 3   |        | mul197_2_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U284                               | 2   |        | fc_sum_32               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U454                                | 3   |        | mul197_2_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U285                               | 2   |        | fc_sum_33               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U455                                | 3   |        | mul197_2_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U286                               | 2   |        | fc_sum_34               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U456                                | 3   |        | mul197_2_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U287                               | 2   |        | fc_sum_35               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U457                                | 3   |        | mul197_2_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U288                               | 2   |        | fc_sum_36               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U458                                | 3   |        | mul197_2_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U289                               | 2   |        | fc_sum_37               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U459                                | 3   |        | mul197_2_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U290                               | 2   |        | fc_sum_38               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U460                                | 3   |        | mul197_3                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U291                               | 2   |        | fc_sum_39               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U461                                | 3   |        | mul197_3_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U292                               | 2   |        | fc_sum_40               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U462                                | 3   |        | mul197_3_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U293                               | 2   |        | fc_sum_41               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U463                                | 3   |        | mul197_3_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U294                               | 2   |        | fc_sum_42               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U464                                | 3   |        | mul197_3_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U295                               | 2   |        | fc_sum_43               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U465                                | 3   |        | mul197_3_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U296                               | 2   |        | fc_sum_44               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U466                                | 3   |        | mul197_3_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U297                               | 2   |        | fc_sum_45               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U467                                | 3   |        | mul197_3_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U298                               | 2   |        | fc_sum_46               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U468                                | 3   |        | mul197_3_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U299                               | 2   |        | fc_sum_47               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U469                                | 3   |        | mul197_3_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U300                               | 2   |        | fc_sum_48               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U470                                | 3   |        | mul197_3_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U301                               | 2   |        | fc_sum_49               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U471                                | 3   |        | mul197_3_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U302                               | 2   |        | fc_sum_50               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U472                                | 3   |        | mul197_3_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U303                               | 2   |        | fc_sum_51               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U473                                | 3   |        | mul197_4                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U304                               | 2   |        | fc_sum_52               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U474                                | 3   |        | mul197_4_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U305                               | 2   |        | fc_sum_53               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U475                                | 3   |        | mul197_4_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U306                               | 2   |        | fc_sum_54               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U476                                | 3   |        | mul197_4_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U307                               | 2   |        | fc_sum_55               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U477                                | 3   |        | mul197_4_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U308                               | 2   |        | fc_sum_56               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U478                                | 3   |        | mul197_4_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U309                               | 2   |        | fc_sum_57               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U479                                | 3   |        | mul197_4_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U310                               | 2   |        | fc_sum_58               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U480                                | 3   |        | mul197_4_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U311                               | 2   |        | fc_sum_59               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U481                                | 3   |        | mul197_4_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U312                               | 2   |        | fc_sum_60               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U482                                | 3   |        | mul197_4_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U313                               | 2   |        | fc_sum_61               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U483                                | 3   |        | mul197_4_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U314                               | 2   |        | fc_sum_62               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U484                                | 3   |        | mul197_4_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U315                               | 2   |        | fc_sum_63               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U485                                | 3   |        | mul197_4_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U316                               | 2   |        | fc_sum_64               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U486                                | 3   |        | mul197_5                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U317                               | 2   |        | fc_sum_65               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U487                                | 3   |        | mul197_5_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U318                               | 2   |        | fc_sum_66               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U488                                | 3   |        | mul197_5_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U319                               | 2   |        | fc_sum_67               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U489                                | 3   |        | mul197_5_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U320                               | 2   |        | fc_sum_68               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U490                                | 3   |        | mul197_5_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U321                               | 2   |        | fc_sum_69               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U491                                | 3   |        | mul197_5_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U322                               | 2   |        | fc_sum_70               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U492                                | 3   |        | mul197_5_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U323                               | 2   |        | fc_sum_71               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U493                                | 3   |        | mul197_5_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U324                               | 2   |        | fc_sum_72               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U494                                | 3   |        | mul197_5_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U325                               | 2   |        | fc_sum_73               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U495                                | 3   |        | mul197_5_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U326                               | 2   |        | fc_sum_74               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U496                                | 3   |        | mul197_5_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U327                               | 2   |        | fc_sum_75               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U497                                | 3   |        | mul197_5_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U328                               | 2   |        | fc_sum_76               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U498                                | 3   |        | mul197_5_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U329                               | 2   |        | fc_sum_77               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U499                                | 3   |        | mul197_6                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U330                               | 2   |        | fc_sum_78               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U500                                | 3   |        | mul197_6_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U331                               | 2   |        | fc_sum_79               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U501                                | 3   |        | mul197_6_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U332                               | 2   |        | fc_sum_80               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U502                                | 3   |        | mul197_6_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U333                               | 2   |        | fc_sum_81               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U503                                | 3   |        | mul197_6_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U334                               | 2   |        | fc_sum_82               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U504                                | 3   |        | mul197_6_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U335                               | 2   |        | fc_sum_83               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U505                                | 3   |        | mul197_6_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U336                               | 2   |        | fc_sum_84               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U506                                | 3   |        | mul197_6_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U337                               | 2   |        | fc_sum_85               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U507                                | 3   |        | mul197_6_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U338                               | 2   |        | fc_sum_86               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U508                                | 3   |        | mul197_6_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U339                               | 2   |        | fc_sum_87               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U509                                | 3   |        | mul197_6_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U340                               | 2   |        | fc_sum_88               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U510                                | 3   |        | mul197_6_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U341                               | 2   |        | fc_sum_89               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U511                                | 3   |        | mul197_6_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U342                               | 2   |        | fc_sum_90               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U512                                | 3   |        | mul197_7                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U343                               | 2   |        | fc_sum_91               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U513                                | 3   |        | mul197_7_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U344                               | 2   |        | fc_sum_92               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U514                                | 3   |        | mul197_7_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U345                               | 2   |        | fc_sum_93               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U515                                | 3   |        | mul197_7_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U346                               | 2   |        | fc_sum_94               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U516                                | 3   |        | mul197_7_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U347                               | 2   |        | fc_sum_95               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U517                                | 3   |        | mul197_7_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U348                               | 2   |        | fc_sum_96               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U518                                | 3   |        | mul197_7_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U349                               | 2   |        | fc_sum_97               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U519                                | 3   |        | mul197_7_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U350                               | 2   |        | fc_sum_98               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U520                                | 3   |        | mul197_7_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U351                               | 2   |        | fc_sum_99               | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U521                                | 3   |        | mul197_7_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U352                               | 2   |        | fc_sum_100              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U522                                | 3   |        | mul197_7_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U353                               | 2   |        | fc_sum_101              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U523                                | 3   |        | mul197_7_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U354                               | 2   |        | fc_sum_102              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U524                                | 3   |        | mul197_7_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U355                               | 2   |        | fc_sum_103              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U525                                | 3   |        | mul197_8                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U356                               | 2   |        | fc_sum_104              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U526                                | 3   |        | mul197_8_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U357                               | 2   |        | fc_sum_105              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U527                                | 3   |        | mul197_8_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U358                               | 2   |        | fc_sum_106              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U528                                | 3   |        | mul197_8_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U359                               | 2   |        | fc_sum_107              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U529                                | 3   |        | mul197_8_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U360                               | 2   |        | fc_sum_108              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U530                                | 3   |        | mul197_8_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U361                               | 2   |        | fc_sum_109              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U531                                | 3   |        | mul197_8_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U362                               | 2   |        | fc_sum_110              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U532                                | 3   |        | mul197_8_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U363                               | 2   |        | fc_sum_111              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U533                                | 3   |        | mul197_8_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U364                               | 2   |        | fc_sum_112              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U534                                | 3   |        | mul197_8_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U365                               | 2   |        | fc_sum_113              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U535                                | 3   |        | mul197_8_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U366                               | 2   |        | fc_sum_114              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U536                                | 3   |        | mul197_8_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U367                               | 2   |        | fc_sum_115              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U537                                | 3   |        | mul197_8_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U368                               | 2   |        | fc_sum_116              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U538                                | 3   |        | mul197_9                | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U369                               | 2   |        | fc_sum_117              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U539                                | 3   |        | mul197_9_1              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U370                               | 2   |        | fc_sum_118              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U540                                | 3   |        | mul197_9_2              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U371                               | 2   |        | fc_sum_119              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U541                                | 3   |        | mul197_9_3              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U372                               | 2   |        | fc_sum_120              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U542                                | 3   |        | mul197_9_4              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U373                               | 2   |        | fc_sum_121              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U543                                | 3   |        | mul197_9_5              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U374                               | 2   |        | fc_sum_122              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U544                                | 3   |        | mul197_9_6              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U375                               | 2   |        | fc_sum_123              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U545                                | 3   |        | mul197_9_7              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U376                               | 2   |        | fc_sum_124              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U546                                | 3   |        | mul197_9_8              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U377                               | 2   |        | fc_sum_125              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U547                                | 3   |        | mul197_9_9              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U378                               | 2   |        | fc_sum_126              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U548                                | 3   |        | mul197_9_s              | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U379                               | 2   |        | fc_sum_127              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U549                                | 3   |        | mul197_9_10             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U380                               | 2   |        | fc_sum_128              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U550                                | 3   |        | mul197_9_11             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U381                               | 2   |        | fc_sum_129              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U551                                | 3   |        | mul197_10               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U382                               | 2   |        | fc_sum_130              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U552                                | 3   |        | mul197_10_1             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U383                               | 2   |        | fc_sum_131              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U553                                | 3   |        | mul197_10_2             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U384                               | 2   |        | fc_sum_132              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U554                                | 3   |        | mul197_10_3             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U385                               | 2   |        | fc_sum_133              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U555                                | 3   |        | mul197_10_4             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U386                               | 2   |        | fc_sum_134              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U556                                | 3   |        | mul197_10_5             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U387                               | 2   |        | fc_sum_135              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U557                                | 3   |        | mul197_10_6             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U388                               | 2   |        | fc_sum_136              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U558                                | 3   |        | mul197_10_7             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U389                               | 2   |        | fc_sum_137              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U559                                | 3   |        | mul197_10_8             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U390                               | 2   |        | fc_sum_138              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U560                                | 3   |        | mul197_10_9             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U391                               | 2   |        | fc_sum_139              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U561                                | 3   |        | mul197_10_s             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U392                               | 2   |        | fc_sum_140              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U562                                | 3   |        | mul197_10_10            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U393                               | 2   |        | fc_sum_141              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U563                                | 3   |        | mul197_10_11            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U394                               | 2   |        | fc_sum_142              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U564                                | 3   |        | mul197_11               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U395                               | 2   |        | fc_sum_143              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U565                                | 3   |        | mul197_11_1             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U396                               | 2   |        | fc_sum_144              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U566                                | 3   |        | mul197_11_2             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U397                               | 2   |        | fc_sum_145              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U567                                | 3   |        | mul197_11_3             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U398                               | 2   |        | fc_sum_146              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U568                                | 3   |        | mul197_11_4             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U399                               | 2   |        | fc_sum_147              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U569                                | 3   |        | mul197_11_5             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U400                               | 2   |        | fc_sum_148              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U570                                | 3   |        | mul197_11_6             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U401                               | 2   |        | fc_sum_149              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U571                                | 3   |        | mul197_11_7             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U402                               | 2   |        | fc_sum_150              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U572                                | 3   |        | mul197_11_8             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U403                               | 2   |        | fc_sum_151              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U573                                | 3   |        | mul197_11_9             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U404                               | 2   |        | fc_sum_152              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U574                                | 3   |        | mul197_11_s             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U405                               | 2   |        | fc_sum_153              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U575                                | 3   |        | mul197_11_10            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U406                               | 2   |        | fc_sum_154              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U576                                | 3   |        | mul197_11_11            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U407                               | 2   |        | fc_sum_155              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U577                                | 3   |        | mul197_12               | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U408                               | 2   |        | fc_sum_156              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U578                                | 3   |        | mul197_12_1             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U409                               | 2   |        | fc_sum_157              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U579                                | 3   |        | mul197_12_2             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U410                               | 2   |        | fc_sum_158              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U580                                | 3   |        | mul197_12_3             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U411                               | 2   |        | fc_sum_159              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U581                                | 3   |        | mul197_12_4             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U412                               | 2   |        | fc_sum_160              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U582                                | 3   |        | mul197_12_5             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U413                               | 2   |        | fc_sum_161              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U583                                | 3   |        | mul197_12_6             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U414                               | 2   |        | fc_sum_162              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U584                                | 3   |        | mul197_12_7             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U415                               | 2   |        | fc_sum_163              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U585                                | 3   |        | mul197_12_8             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U416                               | 2   |        | fc_sum_164              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U586                                | 3   |        | mul197_12_9             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U417                               | 2   |        | fc_sum_165              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U587                                | 3   |        | mul197_12_s             | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U418                               | 2   |        | fc_sum_166              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U588                                | 3   |        | mul197_12_10            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U419                               | 2   |        | fc_sum_167              | fadd      | fulldsp                | 4       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U589                                | 3   |        | mul197_12_11            | fmul      | maxdsp                 | 3       |
+|    fadd_32ns_32ns_32_5_full_dsp_1_U420                               | 2   |        | fc_sum_168              | fadd      | fulldsp                | 4       |
+|  + mnist_cnn_accelerator_Pipeline_STORE_OUTPUT_LOOP                  | 0   |        |                         |           |                        |         |
+|    icmp_ln321_fu_119_p2                                              |     |        | icmp_ln321              | seteq     | auto                   | 0       |
+|    add_ln321_fu_125_p2                                               |     |        | add_ln321               | add       | fabric                 | 0       |
+|    add_ln323_fu_148_p2                                               |     |        | add_ln323               | add       | fabric                 | 0       |
++----------------------------------------------------------------------+-----+--------+-------------------------+-----------+------------------------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++----------------------------------------------------------------------------------+-----------+-----------+------+------+--------+------------------------------------------------------------------------------+------+---------+------------------+
+| Name                                                                             | Usage     | Type      | BRAM | URAM | Pragma | Variable                                                                     | Impl | Latency | Bitwidth, Depth, |
+|                                                                                  |           |           |      |      |        |                                                                              |      |         | Banks            |
++----------------------------------------------------------------------------------+-----------+-----------+------+------+--------+------------------------------------------------------------------------------+------+---------+------------------+
+| + mnist_cnn_accelerator                                                          |           |           | 19   | 0    |        |                                                                              |      |         |                  |
+|   control_s_axi_U                                                                | interface | s_axilite |      |      |        |                                                                              |      |         |                  |
+|   control_r_s_axi_U                                                              | interface | s_axilite |      |      |        |                                                                              |      |         |                  |
+|   gmem0_m_axi_U                                                                  | interface | m_axi     | 2    |      |        |                                                                              |      |         |                  |
+|   gmem1_m_axi_U                                                                  | interface | m_axi     |      |      |        |                                                                              |      |         |                  |
+|   gmem2_m_axi_U                                                                  | interface | m_axi     |      |      |        |                                                                              |      |         |                  |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_9_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_9  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_8_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_8  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_7_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_7  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_6_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_6  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_5_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_5  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_4_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_4  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_3_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_3  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_2_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_2  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_1_U  | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_1  | auto | 1       | 32, 10, 1        |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_U    | ram_1p    |           |      |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_10_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_10                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_11_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_11                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_12_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_12                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_13_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_13                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_14_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_14                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_15_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_15                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_16_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_16                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_17_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_17                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_18_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_18                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_19_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_19                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_20_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_20                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_21_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_21                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_22_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_22                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_23_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_23                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_24_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_24                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_25_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_25                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_26_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_26                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_27_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_27                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_28_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_28                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_29_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_29                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_30_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_30                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_31_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_31                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_32_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_32                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_33_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_33                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_34_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_34                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_35_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_35                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_36_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_36                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_37_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_37                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_38_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_38                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_39_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_39                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_40_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_40                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_41_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_41                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_42_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_42                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_43_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_43                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_44_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_44                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_45_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_45                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_46_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_46                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_47_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_47                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_48_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_48                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_49_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_49                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_50_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_50                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_51_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_51                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_52_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_52                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_53_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_53                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_54_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_54                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_55_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_55                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_56_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_56                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_57_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_57                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_58_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_58                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_59_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_59                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_60_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_60                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_61_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_61                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_62_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_62                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_63_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_63                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_64_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_64                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_65_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_65                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_66_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_66                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_67_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_67                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_68_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_68                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_69_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_69                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_70_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_70                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_71_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_71                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_72_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_72                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_73_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_73                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_74_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_74                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_75_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_75                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_76_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_76                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_77_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_77                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_78_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_78                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_79_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_79                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_80_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_80                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_81_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_81                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_82_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_82                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_83_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_83                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_84_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_84                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_85_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_85                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_86_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_86                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_87_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_87                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_88_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_88                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_89_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_89                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_90_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_90                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_91_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_91                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_92_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_92                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_93_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_93                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_94_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_94                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_95_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_95                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_96_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_96                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_97_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_97                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_98_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_98                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_99_U                     | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_99                     | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_100_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_100                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_101_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_101                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_102_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_102                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_103_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_103                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_104_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_104                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_105_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_105                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_106_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_106                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_107_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_107                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_108_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_108                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_109_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_109                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_110_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_110                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_111_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_111                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_112_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_112                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_113_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_113                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_114_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_114                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_115_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_115                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_116_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_116                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_117_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_117                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_118_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_118                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_119_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_119                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_120_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_120                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_121_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_121                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_122_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_122                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_123_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_123                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_124_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_124                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_125_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_125                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_126_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_126                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_127_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_127                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_128_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_128                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_129_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_129                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_130_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_130                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_131_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_131                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_132_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_132                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_133_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_133                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_134_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_134                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_135_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_135                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_136_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_136                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_137_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_137                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_138_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_138                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_139_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_139                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_140_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_140                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_141_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_141                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_142_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_142                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_143_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_143                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_144_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_144                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_145_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_145                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_146_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_146                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_147_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_147                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_148_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_148                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_149_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_149                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_150_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_150                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_151_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_151                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_152_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_152                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_153_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_153                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_154_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_154                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_155_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_155                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_156_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_156                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_157_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_157                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_158_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_158                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_159_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_159                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_160_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_160                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_161_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_161                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_162_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_162                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_163_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_163                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_164_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_164                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_165_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_165                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_166_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_166                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_167_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_167                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_168_U                    | ram_1p    |           |      |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights_168                    | auto | 1       | 32, 10, 1        |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_0_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_0                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_1_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_1                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_2_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_0_2                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_0_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_0                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_1_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_1                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_2_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_1_2                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_0_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_0                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_1_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_1                  | auto | 1       | 32, 100, 1       |
+|   p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_2_U                  | ram_1p    |           | 1    |      |        | p_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer_2_2                  | auto | 1       | 32, 100, 1       |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_11_U | ram_1p    |           | 1    |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_11 | auto | 1       | 32, 338, 1       |
+|   mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_10_U | ram_1p    |           | 1    |      |        | mnist_cnn_accelerator_float_volatile_float_volatile_int_int_volatile_floa_10 | auto | 1       | 32, 338, 1       |
+|   pool_buffer_U                                                                  | ram_2p    |           | 2    |      |        | pool_buffer                                                                  | auto | 1       | 32, 169, 1       |
+|   fc_output_U                                                                    | ram_1p    |           |      |      |        | fc_output                                                                    | auto | 1       | 32, 10, 1        |
+|  + mnist_cnn_accelerator_Pipeline_INIT_WEIGHTS_LOOP_VITIS_LOOP_223_1             |           |           | 4    | 0    |        |                                                                              |      |         |                  |
+|    trained_weights_U                                                             | rom_1p    |           | 4    |      |        | trained_weights                                                              | auto | 1       | 32, 1690, 1      |
++----------------------------------------------------------------------------------+-----------+-----------+------+------+--------+------------------------------------------------------------------------------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Inferred Pragmas
++-----------------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------+
+| Type            | Options                                                                                    | Location                                                                                                                                                                   | Inferred From                          |
++-----------------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------+
+| ARRAY_PARTITION | dim=1 type=cyclic factor=3 variable=_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E12input_buffer | variable mnist_cnn_accelerator(float volatile*, float volatile*, int, int volatile*, float volatile*)::input_buffer in mnist_cnn_accelerator mnist_cnn_accelerator.cpp:192 | pipeline mnist_cnn_accelerator.cpp:254 |
+| ARRAY_PARTITION | dim=2 type=cyclic factor=2 variable=_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E11conv_buffer  | variable mnist_cnn_accelerator(float volatile*, float volatile*, int, int volatile*, float volatile*)::conv_buffer in mnist_cnn_accelerator mnist_cnn_accelerator.cpp:193  | pipeline mnist_cnn_accelerator.cpp:275 |
+| ARRAY_PARTITION | dim=1 type=complete variable=_ZZ21mnist_cnn_acceleratorPVfS0_iPViS0_E10fc_weights          | variable mnist_cnn_accelerator(float volatile*, float volatile*, int, int volatile*, float volatile*)::fc_weights in mnist_cnn_accelerator mnist_cnn_accelerator.cpp:205   | pipeline mnist_cnn_accelerator.cpp:301 |
++-----------------+--------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------+
+
+* Valid Pragma Syntax
++-----------+-------------------------------------------------------------+-----------------------------------------------------------------------+
+| Type      | Options                                                     | Location                                                              |
++-----------+-------------------------------------------------------------+-----------------------------------------------------------------------+
+| INTERFACE | m_axi port=input_data offset=slave bundle=gmem0 depth=784   | mnist_cnn_accelerator.cpp:184 in mnist_cnn_accelerator, input_data    |
+| INTERFACE | m_axi port=output_data offset=slave bundle=gmem1 depth=10   | mnist_cnn_accelerator.cpp:185 in mnist_cnn_accelerator, output_data   |
+| INTERFACE | m_axi port=debug_markers offset=slave bundle=gmem2 depth=16 | mnist_cnn_accelerator.cpp:186 in mnist_cnn_accelerator, debug_markers |
+| INTERFACE | s_axilite port=start_signal bundle=control                  | mnist_cnn_accelerator.cpp:187 in mnist_cnn_accelerator, start_signal  |
+| INTERFACE | s_axilite port=status_signal bundle=control                 | mnist_cnn_accelerator.cpp:188 in mnist_cnn_accelerator, status_signal |
+| INTERFACE | s_axilite port=return bundle=control                        | mnist_cnn_accelerator.cpp:189 in mnist_cnn_accelerator, return        |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:224 in mnist_cnn_accelerator                |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:238 in mnist_cnn_accelerator                |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:254 in mnist_cnn_accelerator                |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:275 in mnist_cnn_accelerator                |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:301 in mnist_cnn_accelerator                |
+| PIPELINE  | ii=1                                                        | mnist_cnn_accelerator.cpp:322 in mnist_cnn_accelerator                |
++-----------+-------------------------------------------------------------+-----------------------------------------------------------------------+
+
+

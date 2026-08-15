@@ -1,0 +1,465 @@
+// Xilinx standalone includes only
+#include "xil_printf.h"
+#include "xil_cache.h"
+#include "xil_types.h"
+#include "xparameters.h"
+#include "xcnn_accelerator.h"
+#include "xstatus.h"
+#include "xplatform_info.h"
+#include "ff.h"          // FatFS for SD card access
+
+// Application includes
+#include "mnist_loader.h"
+#include "software_cnn.h"
+
+// CNN accelerator parameters (from xparameters.h after Vitis platform generation)
+#define CNN_DEVICE_ID      0 //XPAR_CNN_ACCELERATOR_0_DEVICE_ID
+#define CNN_BASE_ADDR      XPAR_CNN_ACCELERATOR_0_S_AXI_CONTROL_BASEADDR
+
+// Memory definitions  
+#define INPUT_SIZE         784    // 28x28 input image
+#define OUTPUT_SIZE        10     // 10 class outputs
+#define DDR_BASE_ADDR      0x00100000   // Safe DDR location for data buffers
+
+// Global variables
+XCnn_accelerator cnn_ip;
+float input_buffer[INPUT_SIZE] __attribute__((aligned(64)));
+float output_buffer[OUTPUT_SIZE] __attribute__((aligned(64)));
+
+// Function to copy memory (replace memcpy)
+void copy_memory(float *dest, float *src, int count) {
+    int i;
+    for (i = 0; i < count; i++) {
+        dest[i] = src[i];
+    }
+}
+
+// Function to clear memory (replace memset)
+void clear_memory(float *dest, int count) {
+    int i;
+    for (i = 0; i < count; i++) {
+        dest[i] = 0.0f;
+    }
+}
+
+// Function to initialize CNN IP
+int init_cnn_ip() {
+    XCnn_accelerator_Config *config;
+    int status;
+    
+    xil_printf("Initializing CNN accelerator IP...\r\n");
+    
+    // Look up configuration for CNN IP
+    config = XCnn_accelerator_LookupConfig(CNN_DEVICE_ID);
+    if (config == NULL) {
+        xil_printf("ERROR: Cannot find CNN accelerator configuration\r\n");
+        return XST_FAILURE;
+    }
+    
+    // Initialize the CNN IP driver
+    status = XCnn_accelerator_CfgInitialize(&cnn_ip, config);
+    if (status != XST_SUCCESS) {
+        xil_printf("ERROR: CNN accelerator initialization failed\r\n");
+        return XST_FAILURE;
+    }
+    
+    // Check if IP is ready
+    if (!XCnn_accelerator_IsReady(&cnn_ip)) {
+        xil_printf("ERROR: CNN accelerator is not ready\r\n");
+        return XST_FAILURE;
+    }
+    
+    xil_printf("CNN accelerator initialized successfully\r\n");
+    return XST_SUCCESS;
+}
+
+int run_cnn_inference(float *input_data, float *output_data) {
+    int status;
+    u32 timeout = 1000000;
+    
+    xil_printf("=== CNN IP DEBUG TEST ===\r\n");
+    
+    // Copy input data to aligned buffer
+    copy_memory(input_buffer, input_data, INPUT_SIZE);
+    
+    // PROOF 1: Write KNOWN TEST PATTERN to input
+    xil_printf("PROOF 1: Writing test pattern to input buffer\r\n");
+    for (int i = 0; i < 10; i++) {
+        input_buffer[i] = (float)(i * 10);  // 0, 10, 20, 30, 40, 50, 60, 70, 80, 90
+        xil_printf("  input_buffer[%d] = %d.%03d\r\n", i, 
+                   (int)input_buffer[i], (int)((input_buffer[i] - (int)input_buffer[i]) * 1000));
+    }
+    
+    // PROOF 2: Clear output buffer with KNOWN PATTERN
+    xil_printf("PROOF 2: Clearing output buffer with test pattern\r\n");
+    for (int i = 0; i < OUTPUT_SIZE; i++) {
+        output_buffer[i] = 999.0f;  // Fill with 999 to prove it gets overwritten
+    }
+    
+    xil_printf("Output buffer BEFORE CNN (should be all 999):\r\n");
+    for (int i = 0; i < OUTPUT_SIZE; i++) {
+        xil_printf("  output_buffer[%d] = %d.%03d\r\n", i, 
+                   (int)output_buffer[i], (int)((output_buffer[i] - (int)output_buffer[i]) * 1000));
+    }
+    
+    // Flush cache to ensure data coherency
+    Xil_DCacheFlushRange((UINTPTR)input_buffer, INPUT_SIZE * sizeof(float));
+    Xil_DCacheFlushRange((UINTPTR)output_buffer, OUTPUT_SIZE * sizeof(float));
+    
+    // PROOF 3: Check IP is ready
+    if (!XCnn_accelerator_IsReady(&cnn_ip)) {
+        xil_printf("ERROR: CNN IP is NOT READY!\r\n");
+        return XST_FAILURE;
+    } else {
+        xil_printf("PROOF 3: CNN IP is READY\r\n");
+    }
+    
+    // Set input and output buffer addresses in IP
+    XCnn_accelerator_Set_input_data(&cnn_ip, (UINTPTR)input_buffer);
+    XCnn_accelerator_Set_output_data(&cnn_ip, (UINTPTR)output_buffer);
+    XCnn_accelerator_Set_start_signal(&cnn_ip, 1);
+    
+    xil_printf("PROOF 4: Starting CNN IP...\r\n");
+    xil_printf("  Input address: 0x%08x\r\n", (UINTPTR)input_buffer);
+    xil_printf("  Output address: 0x%08x\r\n", (UINTPTR)output_buffer);
+    
+    // Start the CNN accelerator
+    XCnn_accelerator_Start(&cnn_ip);
+    
+    // PROOF 5: Monitor IP status during execution
+    u32 wait_count = 0;
+    while (!XCnn_accelerator_IsDone(&cnn_ip) && timeout > 0) {
+        timeout--;
+        wait_count++;
+        if (wait_count % 100000 == 0) {
+            xil_printf("  Waiting... timeout remaining: %d\r\n", timeout);
+        }
+    }
+    
+    if (timeout == 0) {
+        xil_printf("ERROR: CNN IP TIMEOUT! Never completed!\r\n");
+        return XST_FAILURE;
+    } else {
+        xil_printf("PROOF 5: CNN IP completed after %d wait cycles\r\n", wait_count);
+    }
+    
+    // Invalidate cache to get fresh data from memory
+    Xil_DCacheInvalidateRange((UINTPTR)output_buffer, OUTPUT_SIZE * sizeof(float));
+    
+    // PROOF 6: Check if output buffer changed
+    xil_printf("PROOF 6: Output buffer AFTER CNN:\r\n");
+    int changed_count = 0;
+    for (int i = 0; i < OUTPUT_SIZE; i++) {
+        if (output_buffer[i] != 999.0f) {
+            changed_count++;
+        }
+        xil_printf("  output_buffer[%d] = %d.%06d %s\r\n", i, 
+                   (int)output_buffer[i], 
+                   (int)((output_buffer[i] - (int)output_buffer[i]) * 1000000),
+                   (output_buffer[i] != 999.0f) ? "CHANGED" : "UNCHANGED");
+    }
+    
+    if (changed_count == 0) {
+        xil_printf("ERROR: IP did NOT change output buffer! Still all 999s!\r\n");
+        xil_printf("This means IP is not actually processing data!\r\n");
+        return XST_FAILURE;
+    } else {
+        xil_printf("SUCCESS: IP changed %d/%d output values\r\n", changed_count, OUTPUT_SIZE);
+    }
+    
+    // Copy output data
+    copy_memory(output_data, output_buffer, OUTPUT_SIZE);
+    
+    xil_printf("=== END CNN IP DEBUG ===\r\n\r\n");
+    return XST_SUCCESS;
+}
+
+
+
+
+// Function to run CNN inference
+int run_cnn_inference_2(float *input_data, float *output_data) {
+    int status;
+    u32 timeout = 1000000;  // 1M cycles timeout
+    
+    xil_printf("Starting CNN inference...\r\n");
+    
+    // Copy input data to aligned buffer
+    copy_memory(input_buffer, input_data, INPUT_SIZE);
+    clear_memory(output_buffer, OUTPUT_SIZE);
+    
+    // Flush cache to ensure data coherency
+    Xil_DCacheFlushRange((UINTPTR)input_buffer, INPUT_SIZE * sizeof(float));
+    Xil_DCacheFlushRange((UINTPTR)output_buffer, OUTPUT_SIZE * sizeof(float));
+    
+    // Set input and output buffer addresses in IP
+    XCnn_accelerator_Set_input_data(&cnn_ip, (UINTPTR)input_buffer);
+    XCnn_accelerator_Set_output_data(&cnn_ip, (UINTPTR)output_buffer);
+    XCnn_accelerator_Set_start_signal(&cnn_ip, 1);
+    
+    // Start the CNN accelerator
+    XCnn_accelerator_Start(&cnn_ip);
+    
+    // Wait for completion
+    while (!XCnn_accelerator_IsDone(&cnn_ip) && timeout > 0) {
+        timeout--;
+        if (timeout % 100000 == 0) {
+            xil_printf("Waiting for CNN completion... (timeout: %d)\r\n", timeout);
+        }
+    }
+    
+    if (timeout == 0) {
+        xil_printf("ERROR: CNN inference timeout!\r\n");
+        return XST_FAILURE;
+    }
+    
+    // Invalidate cache to get fresh data from memory
+    Xil_DCacheInvalidateRange((UINTPTR)output_buffer, OUTPUT_SIZE * sizeof(float));
+    
+    // Copy output data
+    copy_memory(output_data, output_buffer, OUTPUT_SIZE);
+    
+    xil_printf("CNN inference completed successfully\r\n");
+    return XST_SUCCESS;
+}
+
+// Create test image with different patterns
+void create_test_image(float *image, int pattern_type) {
+    int i, j;
+    
+    xil_printf("Creating test image (pattern %d)...\r\n", pattern_type);
+    
+    // Initialize with zeros
+    clear_memory(image, INPUT_SIZE);
+    
+    switch(pattern_type) {
+        case 1: // Vertical lines
+            for (i = 0; i < 28; i++) {
+                for (j = 0; j < 28; j++) {
+                    if (j == 10 || j == 14 || j == 18) {
+                        image[i * 28 + j] = 1.0f;
+                    }
+                }
+            }
+            break;
+            
+        case 2: // Horizontal lines  
+            for (i = 0; i < 28; i++) {
+                for (j = 0; j < 28; j++) {
+                    if (i == 8 || i == 14 || i == 20) {
+                        image[i * 28 + j] = 1.0f;
+                    }
+                }
+            }
+            break;
+            
+        case 3: // Diagonal pattern
+            for (i = 0; i < 28; i++) {
+                for (j = 0; j < 28; j++) {
+                    if (i == j || i == (27-j)) {
+                        image[i * 28 + j] = 1.0f;
+                    }
+                }
+            }
+            break;
+            
+        case 4: // Corner squares
+            for (i = 0; i < 28; i++) {
+                for (j = 0; j < 28; j++) {
+                    if ((i < 6 && j < 6) || (i > 21 && j > 21)) {
+                        image[i * 28 + j] = 1.0f;
+                    }
+                }
+            }
+            break;
+            
+        default: // Original pattern (case 0)
+            for (i = 0; i < 28; i++) {
+                for (j = 0; j < 28; j++) {
+                    // Vertical line in the middle
+                    if (j >= 12 && j <= 15 && i >= 5 && i <= 22) {
+                        image[i * 28 + j] = 1.0f;
+                    }
+                    // Top horizontal part
+                    else if (i >= 5 && i <= 8 && j >= 9 && j <= 15) {
+                        image[i * 28 + j] = 0.8f;
+                    }
+                    // Bottom horizontal part  
+                    else if (i >= 20 && i <= 22 && j >= 9 && j <= 18) {
+                        image[i * 28 + j] = 0.8f;
+                    }
+                }
+            }
+            break;
+    }
+}
+
+// Print image for debugging
+void print_image_sample(float *image) {
+    int i, j;
+    
+    xil_printf("Input image sample (10x10 top-left corner):\r\n");
+    for (i = 0; i < 10; i++) {
+        for (j = 0; j < 10; j++) {
+            if (image[i * 28 + j] > 0.5f) {
+                xil_printf("X ");
+            } else if (image[i * 28 + j] > 0.1f) {
+                xil_printf("- ");
+            } else {
+                xil_printf(". ");
+            }
+        }
+        xil_printf("\r\n");
+    }
+}
+
+// Print CNN results
+void print_cnn_results(float *predictions) {
+    int i;
+    int predicted_class = 0;
+    float max_confidence = predictions[0];
+    
+    xil_printf("\r\nCNN Prediction Results:\r\n");
+    xil_printf("========================\r\n");
+    
+    for (i = 0; i < OUTPUT_SIZE; i++) {
+        xil_printf("Class %d: %d.%04d", i, 
+                   (int)predictions[i], 
+                   (int)((predictions[i] - (int)predictions[i]) * 10000));
+        
+        if (predictions[i] > max_confidence) {
+            max_confidence = predictions[i];
+            predicted_class = i;
+        }
+        
+        if (i == predicted_class) {
+            xil_printf(" <- PREDICTED");
+        }
+        xil_printf("\r\n");
+    }
+    
+    xil_printf("\r\nFinal prediction: Class %d (confidence: %d.%04d)\r\n", 
+               predicted_class,
+               (int)max_confidence,
+               (int)((max_confidence - (int)max_confidence) * 10000));
+}
+
+// Performance test
+void performance_test() {
+    float test_input[INPUT_SIZE];
+    float test_output[OUTPUT_SIZE];
+    int i, j;
+    const int num_tests = 5;
+    
+    xil_printf("\r\nRunning performance test (%d inferences)...\r\n", num_tests);
+    
+    // Create test data
+    create_test_image(test_input, 0);
+    
+    for (i = 0; i < num_tests; i++) {
+        // Slightly modify input for each test
+        for (j = 0; j < INPUT_SIZE; j++) {
+            test_input[j] += (float)(i % 10) / 1000.0f;
+        }
+        
+        if (run_cnn_inference(test_input, test_output) != XST_SUCCESS) {
+            xil_printf("Performance test failed at iteration %d\r\n", i);
+            return;
+        }
+        
+        xil_printf("Test %d completed\r\n", i + 1);
+    }
+    
+    xil_printf("Performance test completed!\r\n");
+}
+
+// Main function
+int main() {
+    float input_image[INPUT_SIZE];
+    float output_predictions[OUTPUT_SIZE];
+    int status;
+    
+    xil_printf("\r\n");
+    xil_printf("=================================\r\n");
+    xil_printf("CNN Accelerator Test Application\r\n");
+    xil_printf("=================================\r\n");
+    xil_printf("Running on Zynq ARM processor\r\n");
+    xil_printf("Platform: ZC706 Evaluation Board\r\n");
+    xil_printf("=================================\r\n\r\n");
+    
+    // Initialize CNN IP
+    status = init_cnn_ip();
+    if (status != XST_SUCCESS) {
+        xil_printf("FATAL: CNN IP initialization failed!\r\n");
+        return XST_FAILURE;
+    }
+    
+    // Initialize SD card and run MNIST test
+    status = init_sd_card();
+    if (status == XST_SUCCESS) {
+        // Run MNIST test from SD card
+        run_mnist_test();
+    } else {
+        xil_printf("WARNING: SD card initialization failed - skipping MNIST test\r\n");
+        
+        // Run pattern tests instead
+        create_test_image(input_image, 0);  // Original pattern
+        print_image_sample(input_image);
+        
+        // Run single inference test
+        xil_printf("\r\nRunning single CNN inference test...\r\n");
+        status = run_cnn_inference(input_image, output_predictions);
+        if (status != XST_SUCCESS) {
+            xil_printf("ERROR: CNN inference failed!\r\n");
+            return XST_FAILURE;
+        }
+        
+        // Print results
+        print_cnn_results(output_predictions);
+        
+        // Test different input patterns to verify hardware processing
+        xil_printf("\r\n=== Testing Different Input Patterns ===\r\n");
+        
+        for (int pattern = 1; pattern <= 4; pattern++) {
+            xil_printf("\r\n--- Pattern %d Test ---\r\n", pattern);
+            
+            create_test_image(input_image, pattern);
+            print_image_sample(input_image);
+            
+            status = run_cnn_inference(input_image, output_predictions);
+            if (status != XST_SUCCESS) {
+                xil_printf("ERROR: Pattern %d inference failed!\r\n", pattern);
+                continue;
+            }
+            
+            // Show just the top prediction for comparison
+            int predicted_class = 0;
+            float max_confidence = output_predictions[0];
+            
+            for (int i = 1; i < OUTPUT_SIZE; i++) {
+                if (output_predictions[i] > max_confidence) {
+                    max_confidence = output_predictions[i];
+                    predicted_class = i;
+                }
+            }
+            
+            xil_printf("Pattern %d Result: Class %d (confidence: %d.%04d)\r\n", 
+                       pattern, predicted_class,
+                       (int)max_confidence,
+                       (int)((max_confidence - (int)max_confidence) * 10000));
+        }
+        
+        // Run performance test
+        xil_printf("\r\n=== Performance Test ===\r\n");
+        performance_test();
+    }
+    
+    // Run hardware vs software comparison
+    run_hw_sw_comparison_test();
+    
+    xil_printf("\r\n=================================\r\n");
+    xil_printf("CNN Accelerator test completed!\r\n");
+    xil_printf("=================================\r\n");
+    
+    return XST_SUCCESS;
+}
